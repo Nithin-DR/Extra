@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product List</title>
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+        }
+        tr:hover {
+            background-color: #f2f2f2;
+            cursor: pointer;
+        }
+        #details {
+            margin-top: 30px;
+            border: 1px solid #333;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>All Products</h2>
+
+<table id="productTable">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Brand</th>
+            <th>Price</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<div id="details">
+    <h3>Product Details</h3>
+    <div id="productDetails">Click a product to see details</div>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    // 1️⃣ Load all products
+    $.ajax({
+        url: "http://localhost:8080/api/allproducts",
+        type: "GET",
+        success: function (products) {
+            $.each(products, function (index, product) {
+                $("#productTable tbody").append(
+                    `<tr data-id="${product.id}">
+                        <td>${product.id}</td>
+                        <td>${product.name}</td>
+                        <td>${product.brand}</td>
+                        <td>${product.price}</td>
+                    </tr>`
+                );
+            });
+        },
+        error: function () {
+            alert("Failed to load products");
+        }
+    });
+
+    // 2️⃣ Click on row → fetch product by ID
+    $("#productTable").on("click", "tr", function () {
+        let productId = $(this).data("id");
+
+        $.ajax({
+            url: "http://localhost:8080/api/product/" + productId,
+            type: "GET",
+            success: function (product) {
+                $("#productDetails").html(`
+                    <p><b>ID:</b> ${product.id}</p>
+                    <p><b>Name:</b> ${product.name}</p>
+                    <p><b>Description:</b> ${product.description}</p>
+                    <p><b>Brand:</b> ${product.brand}</p>
+                    <p><b>Price:</b> ${product.price}</p>
+                    <p><b>Category:</b> ${product.category}</p> 
+                    <p><b>Release Date:</b> ${formatDate(product.releaseDate)}</p>
+                    <p><b>Available:</b> ${product.productAvailable}</p>
+                    <p><b>Stock:</b> ${product.stockQuantity}</p>
+                `);
+            },
+            error: function () {
+                //alert("Failed to load product details");
+            }
+        });
+    });
+
+});
+
+function formatDate(dateStr) {
+    if (!dateStr) return "";
+
+    const date = new Date(dateStr);
+
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+
+    return `${day}/${month}/${year}`;
+}
+
+</script>
+
+</body>
+</html>
